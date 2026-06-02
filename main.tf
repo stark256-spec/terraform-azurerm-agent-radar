@@ -76,15 +76,15 @@ resource "azurerm_private_dns_zone_virtual_network_link" "postgres" {
 data "azurerm_client_config" "current" {}
 
 resource "azurerm_key_vault" "this" {
-  name                        = "${local.name}-kv"
-  location                    = azurerm_resource_group.this.location
-  resource_group_name         = azurerm_resource_group.this.name
-  tenant_id                   = data.azurerm_client_config.current.tenant_id
-  sku_name                    = "standard"
-  soft_delete_retention_days  = 7
-  purge_protection_enabled    = false
-  enable_rbac_authorization   = true
-  tags                        = local.tags
+  name                       = "${local.name}-kv"
+  location                   = azurerm_resource_group.this.location
+  resource_group_name        = azurerm_resource_group.this.name
+  tenant_id                  = data.azurerm_client_config.current.tenant_id
+  sku_name                   = "standard"
+  soft_delete_retention_days = 7
+  purge_protection_enabled   = false
+  rbac_authorization_enabled = true
+  tags                       = local.tags
 }
 
 # Allow Terraform deployer to write secrets
@@ -173,13 +173,13 @@ resource "azurerm_log_analytics_workspace" "this" {
 # ── Container Apps Environment ────────────────────────────────────────────────
 
 resource "azurerm_container_app_environment" "this" {
-  name                       = "${local.name}-env"
-  location                   = azurerm_resource_group.this.location
-  resource_group_name        = azurerm_resource_group.this.name
-  log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
-  infrastructure_subnet_id   = azurerm_subnet.container_apps.id
+  name                           = "${local.name}-env"
+  location                       = azurerm_resource_group.this.location
+  resource_group_name            = azurerm_resource_group.this.name
+  log_analytics_workspace_id     = azurerm_log_analytics_workspace.this.id
+  infrastructure_subnet_id       = azurerm_subnet.container_apps.id
   internal_load_balancer_enabled = false
-  tags                       = local.tags
+  tags                           = local.tags
 }
 
 # ── Container App ─────────────────────────────────────────────────────────────
@@ -256,18 +256,18 @@ resource "azurerm_container_app" "api" {
       }
 
       liveness_probe {
-        path      = "/health"
-        port      = 8080
-        transport = "HTTP"
-        initial_delay          = 30
-        interval_seconds       = 30
+        path                    = "/health"
+        port                    = 8080
+        transport               = "HTTP"
+        initial_delay           = 30
+        interval_seconds        = 30
         failure_count_threshold = 3
       }
 
       readiness_probe {
-        path      = "/health"
-        port      = 8080
-        transport = "HTTP"
+        path                    = "/health"
+        port                    = 8080
+        transport               = "HTTP"
         interval_seconds        = 10
         failure_count_threshold = 3
       }
